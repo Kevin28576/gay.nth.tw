@@ -3,8 +3,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { rainbowScore, commentFor, pitchFor } from './lib/copy.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -32,30 +32,7 @@ const MIME = {
   '.webp': 'image/webp',
 };
 
-// 同一個名字永遠得到同一個分數（才有梗）
-function rainbowScore(name) {
-  const key = name.trim().toLowerCase().normalize('NFKC');
-  const hash = crypto.createHash('sha256').update('rainbow:' + key).digest();
-  return hash.readUInt32BE(0) % 101; // 0 ~ 100
-}
-
-const COMMENTS = [
-  [0, '直到不行，連尺都甘拜下風。'],
-  [10, '幾乎是直的，但偶爾偷聽 Lady Gaga。'],
-  [25, '微彎，像剛煮好的義大利麵。'],
-  [40, '半糖去冰，剛剛好。'],
-  [55, '彎得很有品味，穿搭一定很好看。'],
-  [70, '衣櫃門已經快關不起來了。'],
-  [85, '彩虹本虹，走路自帶 BGM。'],
-  [95, '測量儀爆表，你就是遊行的主角。'],
-];
-
-function commentFor(score) {
-  let text = COMMENTS[0][1];
-  for (const [min, c] of COMMENTS) if (score >= min) text = c;
-  return text;
-}
-
+// 分數、評語、推坑句都在 lib/copy.js
 // ── 真實活動：讀 data/events.json，每次請求重讀，改檔不用重啟 ──
 const EVENTS_FILE = path.join(ROOT, 'data', 'events.json');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -117,22 +94,13 @@ function loadEvents() {
 }
 
 // 分數 ↔ 活動：挑 vibe 最接近分數的近期活動（低分＝在地好入門，高分＝出國朝聖）
-const PITCHES = [
-  [0, '盟友也超歡迎！拿塊手舉牌在路邊揮手，就是最好的入門。'],
-  [25, '去感受一下現場氣氛吧，說不定會發現新的自己。'],
-  [50, '準備好亮片和防曬，這場根本為你量身打造。'],
-  [75, '你不去，遊行就少一台花車。機票可以買了。'],
-];
-
-function recommend(score, upcoming) {
+function recommend(score, upcoming, name) {
   if (!upcoming.length) return null;
   const vibe = (e) => e.vibe ?? 50;
   const pick = [...upcoming].sort(
     (a, b) => Math.abs(vibe(a) - score) - Math.abs(vibe(b) - score) || a.start.localeCompare(b.start)
   )[0];
-  let pitch = PITCHES[0][1];
-  for (const [min, p] of PITCHES) if (score >= min) pitch = p;
-  return { pitch, event: pick };
+  return { pitch: pitchFor(score, name), event: pick };
 }
 
 // ── 個人化分享預覽 ──
@@ -192,7 +160,7 @@ const server = http.createServer((req, res) => {
     if (!name.trim()) return sendJSON(res, 400, { error: '請輸入名字' });
     const score = rainbowScore(name);
     return loadEvents()
-      .then((ev) => recommend(score, ev.upcoming))
+      .then((ev) => recommend(score, ev.upcoming, name))
       .catch(() => null) // 活動資料壞了也不影響測量
       .then((recommendation) =>
         sendJSON(res, 200, { name, score, comment: commentFor(score), recommendation })
@@ -215,7 +183,7 @@ const server = http.createServer((req, res) => {
       .then(async (html) => {
         if (name) {
           const score = rainbowScore(name);
-          const rec = await loadEvents().then((ev) => recommend(score, ev.upcoming)).catch(() => null);
+          const rec = await loadEvents().then((ev) => recommend(score, ev.upcoming, name)).catch(() => null);
           html = personalizeMeta(html, { name, score, comment: commentFor(score), rec });
         }
         res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });

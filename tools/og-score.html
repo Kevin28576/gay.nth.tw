@@ -87,20 +87,10 @@
     </div>
   </div>
   <script>
-    // 必須和 index.js 的 COMMENTS 一致
-    const COMMENTS = [
-      [0, '直到不行，連尺都甘拜下風。'],
-      [10, '幾乎是直的，但偶爾偷聽 Lady Gaga。'],
-      [25, '微彎，像剛煮好的義大利麵。'],
-      [40, '半糖去冰，剛剛好。'],
-      [55, '彎得很有品味，穿搭一定很好看。'],
-      [70, '衣櫃門已經快關不起來了。'],
-      [85, '彩虹本虹，走路自帶 BGM。'],
-      [95, '測量儀爆表，你就是遊行的主角。'],
-    ];
-    const s = Math.max(0, Math.min(100, Number(new URLSearchParams(location.search).get('s')) || 0));
-    let c = COMMENTS[0][1];
-    for (const [min, t] of COMMENTS) if (s >= min) c = t;
+    // 分數與評語由 tools/render-og.ps1 從 lib/copy.js 帶進來：?s=分數&c=評語
+    const q = new URLSearchParams(location.search);
+    const s = Math.max(0, Math.min(100, Number(q.get('s')) || 0));
+    const c = q.get('c') || '';
     document.getElementById('score').textContent = s;
     // 在第一個逗號後換行，斷句比較自然
     const h1 = document.getElementById('comment');

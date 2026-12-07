@@ -29,6 +29,7 @@ Port 優先順序：`--port` 參數 > `SERVER_PORT` > `PORT` > `3000`。
 
 ```
 index.js              伺服器：測量 API、活動 API、個人化分享預覽
+lib/copy.js           分數計算、評語、推坑句
 public/index.html     前端頁面
 public/og.jpg         首頁分享預覽圖
 public/og/0-100.jpg   每個分數的分享預覽圖
@@ -75,7 +76,12 @@ tools/                產生分享預覽圖的模板與腳本
 ./tools/render-og.ps1 -Only 0,99 # 指定分數
 ```
 
-評語在 `index.js` 的 `COMMENTS` 與 `tools/og-score.html` 兩處，修改時請保持一致。
+## 文案
+
+評語與推坑句都在 `lib/copy.js`：
+
+- `COMMENTS`：依分數決定的評語，每 5 分一句。修改後要重新產生分享預覽圖（腳本會直接讀這個檔案）。
+- `PITCHES`：推薦活動時的推坑句，依分數分 4 級，同級內依名字挑一句，可以自由增減，不用重產圖片。
 
 ## 授權
 

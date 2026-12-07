@@ -22,12 +22,18 @@ $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Obje
 $params = New-Object System.Drawing.Imaging.EncoderParameters 1
 $params.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]86)
 
+# 評語從 lib/copy.js 取得，確保和伺服器完全一致
+$copy = (Join-Path $root 'lib\copy.js') -replace '\\', '/'
+$comments = node --input-type=module -e "import('file:///$copy').then(m => console.log(JSON.stringify(Array.from({ length: 101 }, (_, s) => m.commentFor(s)))))" | ConvertFrom-Json
+if ($comments.Count -ne 101) { throw '讀不到 lib/copy.js 的評語' }
+
 foreach ($s in $Only) {
+  $c = [uri]::EscapeDataString($comments[$s])
   $png = Join-Path $tmp "$s.png"
   $args = @(
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
     '--window-size=1200,630', "--user-data-dir=$tmp\profile", '--virtual-time-budget=1500',
-    "--screenshot=$png", "file:///$template`?s=$s"
+    "--screenshot=$png", "file:///$template`?s=$s&c=$c"
   )
   Start-Process -FilePath $browser -ArgumentList $args -Wait -NoNewWindow -RedirectStandardError "$tmp\err.log"
   $img = [System.Drawing.Image]::FromFile($png)
