@@ -286,6 +286,9 @@
     .badge.ok { border-color: transparent; background: color-mix(in srgb, #4ade80 18%, transparent); color: #4ade80; }
     .badge.tbc { color: var(--muted); }
     .badge.now { border-color: transparent; background: linear-gradient(100deg, var(--spectrum)); color: #fff; }
+    .ghost.more { display: block; margin: 14px auto 0; }
+    .ev.extra { display: none; }
+    .list.open .ev.extra { display: grid; animation: rise .5s var(--ease) both; }
     .subhead { margin: 28px 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: left; }
     .src { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: left; line-height: 1.6; }
     @media (prefers-color-scheme: light) {
@@ -353,6 +356,7 @@
       <p class="next" id="next"></p>
     </div>
     <div class="list" id="upcoming"></div>
+    <button class="ghost more" id="more" type="button" hidden></button>
     <p class="subhead" id="past-head" hidden>最近結束</p>
     <div class="list" id="past"></div>
     <p class="src">日期以主辦單位公告為準；「待確認」為依往年慣例或第三方整理的預估。點卡片可看來源。</p>
@@ -441,7 +445,11 @@
     });
 
     // 真實活動
-    const FLAGS = { TW: '台灣', JP: '日本', TH: '泰國', IT: '義大利', KR: '韓國', US: '美國', NL: '荷蘭', ZA: '南非' };
+    const FLAGS = {
+      TW: '台灣', JP: '日本', TH: '泰國', KR: '韓國', SG: '新加坡', HK: '香港', PH: '菲律賓',
+      AU: '澳洲', US: '美國', CA: '加拿大', BR: '巴西', MX: '墨西哥',
+      IT: '義大利', ES: '西班牙', GB: '英國', DE: '德國', FR: '法國', NL: '荷蘭', ZA: '南非',
+    };
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     function el(tag, cls, text) {
@@ -488,7 +496,21 @@
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(({ upcoming, past }) => {
         if (!upcoming.length && !past.length) return;
-        $('upcoming').append(...upcoming.map(eventCard));
+        const SHOW = 6;
+        $('upcoming').append(...upcoming.map((e, i) => {
+          const card = eventCard(e);
+          if (i >= SHOW) card.classList.add('extra');
+          return card;
+        }));
+        if (upcoming.length > SHOW) {
+          const more = $('more');
+          more.textContent = `顯示全部 ${upcoming.length} 場`;
+          more.hidden = false;
+          more.addEventListener('click', () => {
+            const open = $('upcoming').classList.toggle('open');
+            more.textContent = open ? '收合' : `顯示全部 ${upcoming.length} 場`;
+          });
+        }
         $('past').append(...past.map(eventCard));
         $('past-head').hidden = !past.length;
 

@@ -30,6 +30,36 @@
     "url": "https://khh.travel/zh-tw/event/calendardetail/8249/"
   },
   {
+    "name": "Sydney Gay and Lesbian Mardi Gras",
+    "city": "雪梨",
+    "country": "AU",
+    "start": "2027-03-06",
+    "status": "confirmed",
+    "vibe": 85,
+    "note": "南半球最大的夜間遊行，主題 HYPERBLOOM，牛津街出發；節慶 2/12 起",
+    "url": "https://www.mardigras.org.au/event/sydney-gay-and-lesbian-mardi-gras-parade/"
+  },
+  {
+    "name": "第 10 屆台南彩虹遊行",
+    "city": "台南",
+    "country": "TW",
+    "start": "2027-03-13",
+    "status": "tentative",
+    "vibe": 10,
+    "note": "籌備中；歷屆多在三月週六舉辦（2026 為 3/14），日期為推估，以主辦公告為準",
+    "url": "https://www.facebook.com/tainanrainbowpride/"
+  },
+  {
+    "name": "São Paulo Pride",
+    "city": "聖保羅",
+    "country": "BR",
+    "start": "2027-05-30",
+    "status": "tentative",
+    "vibe": 90,
+    "note": "世界規模最大的同志遊行之一，沿保利斯塔大道",
+    "url": "https://www.gaymap.live/guides/pride-dates-2027"
+  },
+  {
     "name": "Bangkok Pride 2027",
     "city": "曼谷",
     "country": "TH",
@@ -61,6 +91,68 @@
     "vibe": 95,
     "note": "歐洲最大彩虹盛會，遊行在 6/26",
     "url": "https://thefabryk.com/blog/european-pride-calendar"
+  },
+  {
+    "name": "San Francisco Pride",
+    "city": "舊金山",
+    "country": "US",
+    "start": "2027-06-26",
+    "end": "2027-06-27",
+    "status": "tentative",
+    "vibe": 75,
+    "note": "彩虹旗的誕生地，遊行走市場街",
+    "url": "https://www.gaymap.live/guides/pride-dates-2027"
+  },
+  {
+    "name": "NYC Pride March",
+    "city": "紐約",
+    "country": "US",
+    "start": "2027-06-27",
+    "status": "tentative",
+    "vibe": 80,
+    "note": "石牆事件的故鄉，慣例為六月最後一個週日",
+    "url": "https://www.gaymap.live/guides/pride-dates-2027"
+  },
+  {
+    "name": "Madrid Orgullo (MADO)",
+    "city": "馬德里",
+    "country": "ES",
+    "start": "2027-07-03",
+    "status": "confirmed",
+    "vibe": 88,
+    "note": "全國大遊行，整個城市連開好幾天街頭派對",
+    "url": "https://www.gaymap.live/guides/pride-dates-2027"
+  },
+  {
+    "name": "Pride in London",
+    "city": "倫敦",
+    "country": "GB",
+    "start": "2027-07-03",
+    "status": "tentative",
+    "vibe": 65,
+    "note": "遊行穿過攝政街、皮卡迪利圓環一帶",
+    "url": "https://www.gaymap.live/guides/pride-dates-2027"
+  },
+  {
+    "name": "Berlin CSD",
+    "city": "柏林",
+    "country": "DE",
+    "start": "2027-07-24",
+    "status": "confirmed",
+    "vibe": 60,
+    "note": "Christopher Street Day，終點在布蘭登堡門",
+    "url": "https://www.gaymap.live/guides/pride-dates-2027"
+  },
+  {
+    "name": "X-Formosa 彩虹音樂節",
+    "city": "新北",
+    "country": "TW",
+    "start": "2027-10-29",
+    "end": "2027-10-31",
+    "status": "tentative",
+    "vibe": 50,
+    "note": "臺灣同志遊行週末的三晚派對",
+    "url": "https://formosapride.com/"
   },
   {
     "name": "第 25 屆臺灣同志遊行",
