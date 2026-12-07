@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- 每個分數一張分享預覽圖的模板。用 tools/render-og.ps1 批次輸出到 public/og/0-100.jpg -->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root { --spectrum: #ff5f6d, #ff9f43, #ffd36e, #4ade80, #38bdf8, #7b61ff, #f472b6, #ff5f6d; --p: 0; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; background: #0b0b0f; color: #f4f4f6;
+    font-family: "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  }
+  .aura { position: absolute; inset: 0; filter: blur(100px) saturate(1.25); opacity: .6; overflow: hidden; }
+  .aura span { position: absolute; border-radius: 50%; }
+  .a1 { background: #ff5f6d; width: 560px; height: 560px; top: -300px; left: -180px; }
+  .a2 { background: #7b61ff; width: 620px; height: 620px; bottom: -340px; right: -140px; }
+  .a3 { background: #38bdf8; width: 380px; height: 380px; top: 60px; right: -220px; opacity: .7; }
+  .a4 { background: #4ade80; width: 300px; height: 300px; bottom: -220px; left: 300px; opacity: .45; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--spectrum)); }
+
+  .wrap {
+    position: relative; height: 100%;
+    display: grid; grid-template-columns: 1fr 340px; align-items: center; gap: 64px;
+    padding: 0 88px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; color: #c9c9d3; }
+  .logo i {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: conic-gradient(var(--spectrum));
+    -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px);
+  }
+  .eyebrow { margin-top: 40px; font-size: 26px; color: #9a9aa6; letter-spacing: .02em; }
+  .eyebrow em {
+    font-style: normal; font-weight: 700;
+    background: linear-gradient(100deg, #ff5f6d, #ff9f43, #ffd36e, #4ade80, #38bdf8, #7b61ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h1 {
+    margin-top: 14px;
+    font-size: 62px; line-height: 1.18; letter-spacing: -.04em; font-weight: 800;
+    text-wrap: balance;
+  }
+  .cta {
+    margin-top: 40px; display: inline-block;
+    padding: 16px 30px; border-radius: 999px;
+    background: #f4f4f6; color: #0b0b0f;
+    font-size: 24px; font-weight: 700; letter-spacing: -.01em;
+  }
+
+  .ring { position: relative; width: 340px; height: 340px; display: grid; place-items: center; }
+  .ring::before, .ring::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 20px), #000 calc(100% - 19px));
+  }
+  .ring::before { background: rgba(255,255,255,.07); }
+  .ring::after {
+    background: conic-gradient(var(--spectrum));
+    -webkit-mask:
+      radial-gradient(farthest-side, transparent calc(100% - 20px), #000 calc(100% - 19px)),
+      conic-gradient(#000 calc(var(--p) * 1%), transparent 0);
+    -webkit-mask-composite: source-in;
+    filter: drop-shadow(0 0 30px rgba(123, 97, 255, .5));
+  }
+  .num {
+    margin-top: -20px;
+    font-family: "Segoe UI", system-ui, sans-serif; font-size: 132px; font-weight: 800;
+    letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .num small { font-size: 48px; font-weight: 500; color: #8a8a96; letter-spacing: 0; margin-left: 4px; }
+  .cap { position: absolute; bottom: 62px; font-size: 14px; letter-spacing: .22em; color: #8a8a96; }
+</style>
+</head>
+<body>
+  <div class="aura"><span class="a1"></span><span class="a2"></span><span class="a3"></span><span class="a4"></span></div>
+  <div class="bar"></div>
+  <div class="wrap">
+    <div>
+      <div class="logo"><i></i>gay.nth.tw</div>
+      <p class="eyebrow">測出來的<em>彩虹指數</em></p>
+      <h1 id="comment"></h1>
+      <div class="cta">你也來測 →</div>
+    </div>
+    <div class="ring" id="ring">
+      <div class="num"><span id="score"></span><small>%</small></div>
+      <div class="cap">RAINBOW INDEX</div>
+    </div>
+  </div>
+  <script>
+    // 必須和 index.js 的 COMMENTS 一致
+    const COMMENTS = [
+      [0, '直到不行，連尺都甘拜下風。'],
+      [10, '幾乎是直的，但偶爾偷聽 Lady Gaga。'],
+      [25, '微彎，像剛煮好的義大利麵。'],
+      [40, '半糖去冰，剛剛好。'],
+      [55, '彎得很有品味，穿搭一定很好看。'],
+      [70, '衣櫃門已經快關不起來了。'],
+      [85, '彩虹本虹，走路自帶 BGM。'],
+      [95, '測量儀爆表，你就是遊行的主角。'],
+    ];
+    const s = Math.max(0, Math.min(100, Number(new URLSearchParams(location.search).get('s')) || 0));
+    let c = COMMENTS[0][1];
+    for (const [min, t] of COMMENTS) if (s >= min) c = t;
+    document.getElementById('score').textContent = s;
+    // 在第一個逗號後換行，斷句比較自然
+    const h1 = document.getElementById('comment');
+    const i = c.indexOf('，');
+    if (i > -1) h1.append(c.slice(0, i + 1), document.createElement('br'), c.slice(i + 1));
+    else h1.textContent = c;
+    document.getElementById('ring').style.setProperty('--p', s);
+  </script>
+</body>
+</html>

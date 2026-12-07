@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>gay.nth.tw — Rainbow Index</title>
+  <meta name="theme-color" content="#0b0b0f" />
+  <meta name="description" content="輸入名字測出你的彩虹指數，再依分數推薦一場真實的同志遊行：台北、東京、曼谷、杜林。" />
+  <link rel="canonical" href="https://gay.nth.tw/" />
+
+  <!-- 分享預覽（Facebook / LINE / Discord / Threads） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="gay.nth.tw" />
+  <meta property="og:url" content="https://gay.nth.tw/" />
+  <meta property="og:title" content="你有多彩虹？｜彩虹指數測量儀" />
+  <meta property="og:description" content="輸入名字測出彩虹指數，再幫你挑一場真實的同志遊行。" />
+  <meta property="og:image" content="https://gay.nth.tw/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="你有多彩虹？輸入名字測出彩虹指數，再幫你挑一場真實的同志遊行。" />
+  <meta property="og:locale" content="zh_TW" />
+
+  <!-- X / Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="你有多彩虹？｜彩虹指數測量儀" />
+  <meta name="twitter:description" content="輸入名字測出彩虹指數，再幫你挑一場真實的同志遊行。" />
+  <meta name="twitter:image" content="https://gay.nth.tw/og.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23ff5f6d'/><stop offset='.5' stop-color='%23ffd36e'/><stop offset='1' stop-color='%237b61ff'/></linearGradient></defs><circle cx='50' cy='50' r='34' fill='none' stroke='url(%23g)' stroke-width='14'/></svg>" />
+  <style>
+    @property --p {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+
+    :root {
+      --bg: #0b0b0f;
+      --surface: rgba(255, 255, 255, .04);
+      --border: rgba(255, 255, 255, .08);
+      --text: #f4f4f6;
+      --muted: #8a8a96;
+      --spectrum: #ff5f6d, #ff9f43, #ffd36e, #4ade80, #38bdf8, #7b61ff, #f472b6, #ff5f6d;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      color-scheme: dark;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f5f2;
+        --surface: rgba(255, 255, 255, .6);
+        --border: rgba(0, 0, 0, .07);
+        --text: #111114;
+        --muted: #6b6b75;
+        color-scheme: light;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "SF Pro Display", system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* 背景：柔和的光暈 + 顆粒 */
+    .aura {
+      position: fixed; inset: 0; z-index: -2; overflow: hidden;
+      filter: blur(90px) saturate(1.2);
+      opacity: .55;
+    }
+    .aura span {
+      position: absolute; width: 42vmax; aspect-ratio: 1; border-radius: 50%;
+      animation: drift 22s var(--ease) infinite alternate;
+    }
+    .aura span:nth-child(1) { background: #ff5f6d; top: -18vmax; left: -10vmax; }
+    .aura span:nth-child(2) { background: #7b61ff; bottom: -20vmax; right: -12vmax; animation-delay: -6s; }
+    .aura span:nth-child(3) { background: #38bdf8; top: 30%; right: -18vmax; width: 30vmax; animation-delay: -12s; opacity: .7; }
+    .aura span:nth-child(4) { background: #ffd36e; bottom: -14vmax; left: 10%; width: 26vmax; animation-delay: -3s; opacity: .6; }
+    @keyframes drift {
+      to { transform: translate(6vmax, 4vmax) scale(1.15); }
+    }
+    .grain {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07;
+      background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    header, footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 24px clamp(20px, 5vw, 48px);
+      font-size: 13px; color: var(--muted);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; letter-spacing: -.01em; }
+    .logo i {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: conic-gradient(var(--spectrum));
+      -webkit-mask: radial-gradient(circle, transparent 4px, #000 5px);
+              mask: radial-gradient(circle, transparent 4px, #000 5px);
+    }
+    .tag {
+      padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(12px);
+    }
+
+    main {
+      flex: 1;
+      display: grid; place-items: center;
+      padding: 24px clamp(20px, 5vw, 48px) 48px;
+    }
+    .wrap { width: min(100%, 520px); text-align: center; }
+
+    .eyebrow {
+      font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(40px, 8vw, 68px);
+      line-height: 1.02;
+      letter-spacing: -.045em;
+      font-weight: 700;
+    }
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(100deg, var(--spectrum));
+      background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmer 8s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .lede { margin-top: 16px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+
+    /* 輸入列 */
+    form {
+      margin-top: 36px;
+      display: flex; gap: 6px; padding: 6px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface); backdrop-filter: blur(20px);
+      transition: border-color .3s, box-shadow .3s;
+    }
+    form:focus-within {
+      border-color: transparent;
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, #7b61ff 70%, transparent), 0 10px 40px -10px #7b61ff66;
+    }
+    input {
+      flex: 1; min-width: 0;
+      padding: 0 18px;
+      border: 0; background: none; outline: none;
+      color: var(--text); font: inherit; font-size: 16px;
+    }
+    input::placeholder { color: var(--muted); }
+    .btn {
+      padding: 14px 24px;
+      border: 0; border-radius: 999px;
+      background: var(--text); color: var(--bg);
+      font: inherit; font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      transition: transform .2s var(--ease), opacity .2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .5; cursor: progress; }
+
+    /* 結果 */
+    .result {
+      display: grid; justify-items: center;
+      margin-top: 48px;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .6s var(--ease), transform .6s var(--ease);
+      pointer-events: none;
+    }
+    .result.show { opacity: 1; transform: none; pointer-events: auto; }
+
+    .ring {
+      --size: min(64vw, 260px);
+      position: relative;
+      width: var(--size); aspect-ratio: 1;
+      display: grid; place-items: center;
+    }
+    .ring::before, .ring::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
+    }
+    .ring::before { background: var(--border); }
+    .ring::after {
+      background: conic-gradient(var(--spectrum));
+      -webkit-mask:
+        radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px)),
+        conic-gradient(#000 calc(var(--p) * 1%), transparent 0);
+      -webkit-mask-composite: source-in;
+              mask:
+        radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px)) intersect,
+        conic-gradient(#000 calc(var(--p) * 1%), transparent 0);
+      filter: drop-shadow(0 0 18px rgba(123, 97, 255, .35));
+      transition: --p 1.6s var(--ease);
+    }
+    .ring.spinning::after { animation: spin 1s linear infinite; --p: 28; transition: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .num {
+      font-size: calc(var(--size) * .3);
+      font-weight: 700; letter-spacing: -.05em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .ring.spinning .num { visibility: hidden; }
+    .num small {font-size: .38em; font-weight: 500; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
+
+    .who { margin-top: 28px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .verdict { margin-top: 8px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; min-height: 1.4em; }
+
+    .ghost {
+      margin-top: 24px;
+      padding: 10px 18px;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface); color: var(--text);
+      font: inherit; font-size: 14px; cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: background .2s, transform .2s var(--ease);
+    }
+    .ghost:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+    .ghost:active { transform: scale(.97); }
+
+    /* 推薦活動 */
+    .rec {
+      width: 100%; margin-top: 28px; text-align: left;
+      animation: rise .7s var(--ease) both;
+    }
+    .rec-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px 4px; }
+    .rec .ev {
+      position: relative;
+      border-color: transparent;
+      background:
+        linear-gradient(var(--bg), var(--bg)) padding-box,
+        linear-gradient(100deg, var(--spectrum)) border-box;
+      border: 1.5px solid transparent;
+    }
+    .rec-pitch { margin: 10px 4px 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+    /* 真實活動 */
+    .events {
+      width: min(100%, 720px);
+      margin: 0 auto;
+      padding: 72px clamp(20px, 5vw, 48px) 24px;
+    }
+    .events-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; }
+    .events h2 { font-size: clamp(26px, 4.4vw, 36px); letter-spacing: -.035em; line-height: 1.1; }
+    .events .eyebrow { margin-bottom: 10px; }
+    .next {
+      flex-shrink: 0;
+      text-align: right; font-size: 13px; color: var(--muted); line-height: 1.4;
+    }
+    .next b {
+      display: block; font-size: 28px; color: var(--text); letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .list { display: grid; gap: 10px; }
+    .ev {
+      display: grid; grid-template-columns: 64px 1fr auto; gap: 18px; align-items: center;
+      padding: 16px 18px;
+      border: 1px solid var(--border); border-radius: 20px;
+      background: var(--surface); backdrop-filter: blur(16px);
+      color: inherit; text-decoration: none;
+      transition: transform .25s var(--ease), border-color .25s;
+    }
+    a.ev:hover { transform: translateY(-2px); border-color: color-mix(in srgb, #7b61ff 50%, var(--border)); }
+    .ev.past { opacity: .55; }
+    .date { text-align: center; line-height: 1; }
+    .date .m { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .date .d { margin-top: 4px; font-size: 26px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .date .y { margin-top: 4px; font-size: 11px; color: var(--muted); }
+    .info { min-width: 0; text-align: left; }
+    .info .t { font-weight: 600; letter-spacing: -.01em; }
+    .info .s { margin-top: 3px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .badge {
+      font-size: 12px; padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+      border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: transparent; background: color-mix(in srgb, #4ade80 18%, transparent); color: #4ade80; }
+    .badge.tbc { color: var(--muted); }
+    .badge.now { border-color: transparent; background: linear-gradient(100deg, var(--spectrum)); color: #fff; }
+    .subhead { margin: 28px 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: left; }
+    .src { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: left; line-height: 1.6; }
+    @media (prefers-color-scheme: light) {
+      .badge.ok { color: #15803d; }
+    }
+    @media (max-width: 520px) {
+      .ev { grid-template-columns: 52px 1fr; }
+      .ev .badge { grid-column: 2; justify-self: start; }
+      .events-head { flex-direction: column; align-items: start; }
+      .next { text-align: left; }
+    }
+
+    footer { justify-content: center; text-align: center; line-height: 1.7; }
+
+    canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aura" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="logo"><i></i>gay.nth.tw</div>
+    <div class="tag">Rainbow Index · v1.0</div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p class="eyebrow">彩虹指數測量儀</p>
+      <h1>你有多<em>彩虹</em>？</h1>
+      <p class="lede">輸入一個名字，交給一點也不科學的演算法。</p>
+
+      <form id="form" autocomplete="off">
+        <input id="name" maxlength="50" placeholder="輸入名字" aria-label="名字" required />
+        <button class="btn" id="go" type="submit">開始測量</button>
+      </form>
+
+      <section class="result" id="result" aria-live="polite">
+        <div class="ring" id="ring">
+          <div class="num"><span id="score">0</span><small>%</small></div>
+        </div>
+        <p class="who" id="who"></p>
+        <p class="verdict" id="verdict"></p>
+        <div class="rec" id="rec" hidden>
+          <p class="rec-label">推薦你去</p>
+          <div id="rec-card"></div>
+          <p class="rec-pitch" id="rec-pitch"></p>
+        </div>
+        <button class="ghost" id="share" type="button">複製結果</button>
+      </section>
+    </div>
+  </main>
+
+  <section class="events" id="events" aria-labelledby="events-title" hidden>
+    <div class="events-head">
+      <div>
+        <p class="eyebrow">Real Pride · 真實活動</p>
+        <h2 id="events-title">一起上街吧</h2>
+      </div>
+      <p class="next" id="next"></p>
+    </div>
+    <div class="list" id="upcoming"></div>
+    <p class="subhead" id="past-head" hidden>最近結束</p>
+    <div class="list" id="past"></div>
+    <p class="src">日期以主辦單位公告為準；「待確認」為依往年慣例或第三方整理的預估。點卡片可看來源。</p>
+  </section>
+
+  <footer>
+    Love is love — 彎的直的都很好。
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const form = $('form'), input = $('name'), go = $('go'), ring = $('ring'), scoreEl = $('score');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = null;
+
+    const preset = new URLSearchParams(location.search).get('name');
+    if (preset) { input.value = preset; requestAnimationFrame(() => form.requestSubmit()); }
+
+    function countUp(to, ms = 1600) {
+      if (reduce) { scoreEl.textContent = to; return; }
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / ms);
+        const e = 1 - Math.pow(1 - k, 4);
+        scoreEl.textContent = Math.round(to * e);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (!name) return;
+
+      go.disabled = true;
+      go.textContent = '測量中';
+      $('result').classList.add('show');
+      $('rec').hidden = true;
+      ring.style.setProperty('--p', 0);
+      ring.classList.add('spinning');
+      scoreEl.textContent = '';
+      $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      $('who').textContent = name;
+      $('verdict').textContent = '正在分析彩虹粒子…';
+
+      try {
+        const [res] = await Promise.all([
+          fetch('/api/test?name=' + encodeURIComponent(name)),
+          new Promise((r) => setTimeout(r, reduce ? 0 : 1100)),
+        ]);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        last = data;
+        ring.classList.remove('spinning');
+        requestAnimationFrame(() => ring.style.setProperty('--p', data.score));
+        countUp(data.score);
+        $('verdict').textContent = data.comment;
+        showRecommendation(data.recommendation);
+        history.replaceState(null, '', '?name=' + encodeURIComponent(name));
+        if (data.score >= 85) setTimeout(burst, 900);
+      } catch (err) {
+        ring.classList.remove('spinning');
+        scoreEl.textContent = '?';
+        $('verdict').textContent = err.message || '測量儀壞掉了';
+      } finally {
+        go.disabled = false;
+        go.textContent = '開始測量';
+      }
+    });
+
+    $('share').addEventListener('click', async () => {
+      if (!last) return;
+      const rec = last.recommendation;
+      const recLine = rec ? `\n推薦行程：${rec.event.name}（${rec.event.city}，${rec.event.start.replace(/-/g, '/')}）` : '';
+      const text = `${last.name} 的彩虹指數是 ${last.score}% — ${last.comment}${recLine}\n${location.href}`;
+      const btn = $('share');
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '已複製';
+      } catch {
+        btn.textContent = '複製失敗';
+      }
+      setTimeout(() => (btn.textContent = '複製結果'), 1500);
+    });
+
+    // 真實活動
+    const FLAGS = { TW: '台灣', JP: '日本', TH: '泰國', IT: '義大利', KR: '韓國', US: '美國', NL: '荷蘭', ZA: '南非' };
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function eventCard(e) {
+      const card = el(e.url ? 'a' : 'div', 'ev' + (e.phase === 'past' ? ' past' : ''));
+      if (e.url) { card.href = e.url; card.target = '_blank'; card.rel = 'noopener noreferrer'; }
+
+      const [y, m, d] = e.start.split('-');
+      const date = el('div', 'date');
+      date.append(el('div', 'm', MONTHS[+m - 1]), el('div', 'd', +d), el('div', 'y', y));
+
+      const range = e.end !== e.start ? `${+m}/${+d} – ${+e.end.slice(5, 7)}/${+e.end.slice(8)}` : '';
+      const place = [e.city, FLAGS[e.country] || e.country].filter(Boolean).join(' · ');
+      const info = el('div', 'info');
+      info.append(el('div', 't', e.name), el('div', 's', [place, range, e.note].filter(Boolean).join('　')));
+
+      let badge;
+      if (e.phase === 'now') badge = el('span', 'badge now', '進行中');
+      else if (e.phase === 'past') badge = el('span', 'badge', '已結束');
+      else if (e.status === 'confirmed') badge = el('span', 'badge ok', `已確認 · ${e.daysUntil} 天後`);
+      else badge = el('span', 'badge tbc', `待確認 · 約 ${e.daysUntil} 天後`);
+
+      card.append(date, info, badge);
+      return card;
+    }
+
+    function showRecommendation(rec) {
+      const box = $('rec');
+      if (!rec || !rec.event) { box.hidden = true; return; }
+      $('rec-card').replaceChildren(eventCard(rec.event));
+      $('rec-pitch').textContent = rec.pitch;
+      box.hidden = false;
+      // 重播進場動畫
+      box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    }
+
+    fetch('/api/events')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(({ upcoming, past }) => {
+        if (!upcoming.length && !past.length) return;
+        $('upcoming').append(...upcoming.map(eventCard));
+        $('past').append(...past.map(eventCard));
+        $('past-head').hidden = !past.length;
+
+        const next = upcoming[0];
+        if (next) {
+          const big = next.phase === 'now' ? '就是今天' : `${next.daysUntil} 天`;
+          $('next').append(el('b', null, big), document.createTextNode(`距離 ${next.name}`));
+        }
+        $('events').hidden = false;
+      })
+      .catch(() => {});
+
+    // 彩帶：細長的彩色紙片
+    const cv = $('fx'), ctx = cv.getContext('2d');
+    const colors = ['#ff5f6d', '#ff9f43', '#ffd36e', '#4ade80', '#38bdf8', '#7b61ff', '#f472b6'];
+    function burst() {
+      if (reduce) return;
+      const dpr = devicePixelRatio || 1;
+      cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = ring.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const parts = Array.from({ length: 140 }, () => {
+        const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+        return {
+          x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4,
+          w: 4 + Math.random() * 4, h: 8 + Math.random() * 8,
+          rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+          c: colors[(Math.random() * colors.length) | 0], life: 1,
+        };
+      });
+      (function frame() {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        let alive = 0;
+        for (const p of parts) {
+          p.vy += .22; p.vx *= .985; p.vy *= .985;
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .008;
+          if (p.life <= 0) continue;
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.5);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)));
+          ctx.restore();
+        }
+        if (alive) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+      })();
+    }
+  </script>
+</body>
+</html>

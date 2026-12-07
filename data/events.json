@@ -1,0 +1,75 @@
+[
+  {
+    "name": "第 8 屆台灣跨性別遊行",
+    "city": "台北",
+    "country": "TW",
+    "start": "2026-10-30",
+    "status": "confirmed",
+    "vibe": 40,
+    "note": "臺灣同志遊行前一晚舉行的夜間遊行",
+    "url": "https://www.taiwanize.com/blog/posts/2026-taiwan-pride-guide"
+  },
+  {
+    "name": "第 24 屆臺灣同志遊行",
+    "city": "台北",
+    "country": "TW",
+    "start": "2026-10-31",
+    "status": "confirmed",
+    "vibe": 20,
+    "note": "主題「聲做伙聽，路做伙行」，台北市政府前廣場集合，南北兩線",
+    "url": "https://woman.udn.com/woman/story/123164/9847261"
+  },
+  {
+    "name": "第 17 屆高雄同志大遊行",
+    "city": "高雄",
+    "country": "TW",
+    "start": "2026-12-05",
+    "status": "confirmed",
+    "vibe": 30,
+    "note": "主題「同齊‧勞力」，大勇路 × 河西路出發",
+    "url": "https://khh.travel/zh-tw/event/calendardetail/8249/"
+  },
+  {
+    "name": "Bangkok Pride 2027",
+    "city": "曼谷",
+    "country": "TH",
+    "start": "2027-06-03",
+    "end": "2027-06-06",
+    "status": "tentative",
+    "vibe": 70,
+    "note": "遊行預計 6/5，待主辦公告",
+    "url": "https://thefabryk.com/blog/asian-pride-calendar"
+  },
+  {
+    "name": "Tokyo Pride 2027",
+    "city": "東京",
+    "country": "JP",
+    "start": "2027-06-04",
+    "end": "2027-06-06",
+    "status": "tentative",
+    "vibe": 45,
+    "note": "遊行預計 6/6，待主辦公告",
+    "url": "https://thefabryk.com/blog/asian-pride-calendar"
+  },
+  {
+    "name": "EuroPride 2027",
+    "city": "杜林",
+    "country": "IT",
+    "start": "2027-06-18",
+    "end": "2027-06-26",
+    "status": "confirmed",
+    "vibe": 95,
+    "note": "歐洲最大彩虹盛會，遊行在 6/26",
+    "url": "https://thefabryk.com/blog/european-pride-calendar"
+  },
+  {
+    "name": "第 25 屆臺灣同志遊行",
+    "city": "台北",
+    "country": "TW",
+    "start": "2027-10-30",
+    "status": "tentative",
+    "vibe": 20,
+    "note": "慣例為 10 月最後一個週六，日期待主辦公告",
+    "url": "https://thefabryk.com/blog/asian-pride-calendar"
+  }
+]
